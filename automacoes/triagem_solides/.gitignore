@@ -1,0 +1,6 @@
+# Dados pessoais de candidatos (LGPD) e sessão logada do Sólides — NUNCA versionar
+dados/
+saida/
+.perfil_navegador/
+__pycache__/
+.pytest_cache/
