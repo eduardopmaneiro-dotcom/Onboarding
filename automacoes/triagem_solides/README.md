@@ -40,7 +40,14 @@ Sólides (seu login) ──► coletar ──► dados/ ──► Claude estrutu
 
 Tudo isso pode ser ajustado em `config_vagas.py`.
 
-## Instalação (uma vez, no seu computador)
+## Instalação rápida (recomendado)
+
+- **Windows:** dois cliques em `instalar_windows.bat` (instala Python se faltar,
+  bibliotecas, navegador e pede a chave da API). Depois use `triagem_windows.bat`.
+- **Mac:** dois cliques em `instalar_mac.command` (se o macOS bloquear: botão
+  direito → Abrir). Depois use `triagem_mac.command`.
+
+## Instalação manual
 
 Precisa de Python 3.10+.
 

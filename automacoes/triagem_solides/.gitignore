@@ -4,3 +4,5 @@ saida/
 .perfil_navegador/
 __pycache__/
 .pytest_cache/
+.venv/
+.chave_api
