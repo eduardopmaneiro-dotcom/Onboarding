@@ -1,0 +1,27 @@
+{% extends "ponto/base.html" %}{% load ponto_tags %}{% block content %}
+<p><a href="{% url 'inconsistencias' %}">← Inconsistências</a></p>
+<h1>{{ i.get_tipo_display }} — <a href="{% url 'colaborador' i.colaborador.pk %}">{{ i.colaborador.nome }}</a></h1>
+<div class="grid" style="grid-template-columns:2fr 1fr">
+<div class="card">
+<p><b>Constatação:</b> {{ i.descricao }}</p>
+<p><b>Base legal / regra:</b> {{ i.base_legal }}</p>
+<p class="muted">Matrícula {{ i.colaborador.matricula }} · {{ i.colaborador.unidade|default:"—" }} / {{ i.colaborador.setor.nome|default:"—" }} · escala {{ i.colaborador.get_escala_display }} · competência {{ i.competencia|date:"m/Y" }}
+{% if not i.ativa %}<span class="tag">não encontrada no último reprocessamento</span>{% endif %}</p>
+<p><a class="btn" href="{% url 'evidencia_pdf' i.pk %}" target="_blank">📄 Evidência em PDF (com a folha de ponto original destacada)</a></p>
+</div>
+<div class="card"><h2 style="margin-top:0">Tratativa</h2>
+<p><span class="tag {% if i.status == 'ABERTA' %}r{% else %}g{% endif %}">{{ i.get_status_display }}</span>
+{% if i.tratado_por %}<span class="muted">por {{ i.tratado_por }} em {{ i.tratado_em|date:"d/m/Y H:i" }}</span>{% endif %}</p>
+{% if i.tratativa %}<p>{{ i.tratativa }}</p>{% endif %}
+{% if form %}<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">Salvar</button></form>{% endif %}
+{% if i.requer_gestor and i.status == 'ABERTA' %}<p><a href="{% url 'pendencias' %}">Classificar este dia na tela de confirmação com o gestor →</a></p>{% endif %}
+</div></div>
+<h2>Evidência — dias da folha de ponto</h2>
+<div class="scroll"><table><tr><th>Data</th><th>Dia</th><th>Marcações (* ajustada)</th><th>Ocorrência</th><th>Tipo</th><th>Trab.</th><th>Prev.</th><th>HE</th><th>Atraso</th><th>Intervalo</th><th>Interjornada</th><th>Origem no arquivo</th></tr>
+{% for x in dias %}{% with d=x.d %}<tr class="{% if x.viol %}viol{% endif %}">
+<td><b>{{ d.data|date:"d/m/Y" }}</b></td><td>{{ x.sem }}</td><td>{{ d.marcacoes_texto }}</td><td>{{ d.ocorrencia }}</td><td>{{ d.get_tipo_dia_display }}{% if d.classificacao_gestor %} <span class="tag g">gestor: {{ d.get_classificacao_gestor_display }}</span>{% endif %}</td>
+<td class="num">{{ d.trabalhado_min|hhmm }}</td><td class="num">{{ d.previsto_min|hhmm }}</td><td class="num">{{ d.he_min|add:d.he_folga_min|hhmm0 }}</td><td class="num">{{ d.atraso_min|hhmm0 }}</td>
+<td class="num">{% if d.intervalo_min != None %}{{ d.intervalo_min }} min{% endif %}</td><td class="num">{{ d.interjornada_min|hhmm }}</td>
+<td class="muted">{% if d.importacao %}<a href="{% url 'baixar_importacao' d.importacao.pk %}">{{ d.origem.arquivo }}</a>{% if d.origem.pagina %} — pág. {{ d.origem.pagina }}{% endif %}{% if d.origem.linha %} — {{ d.origem.planilha }} linha {{ d.origem.linha }}{% endif %}<br><code>{{ d.origem.texto|truncatechars:120 }}</code>{% else %}lançamento manual{% endif %}</td></tr>{% endwith %}{% endfor %}
+</table></div>
+{% endblock %}

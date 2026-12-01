@@ -1,0 +1,6 @@
+{% extends "ponto/base.html" %}{% block content %}
+<h1>Regras de apuração</h1>
+<div class="card"><p class="muted">Padrões conforme CLT. <b>Confirme com a convenção coletiva (CCT) de hotelaria do Rio de Janeiro</b>: adicional noturno, percentuais de HE, regra de domingos e prazo de compensação de feriados costumam ser definidos lá.</p>
+<form method="post">{% csrf_token %}<div class="formgrid">{{ form.as_p }}</div><button class="btn">Salvar</button></form>
+<form method="post" action="{% url 'reprocessar' %}" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="next" value="{% url 'configuracao' %}"><button class="btn sec">Reprocessar tudo com as regras atuais</button></form></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "ponto/base.html" %}{% block content %}
+<h1>Importar arquivos</h1>
+<div class="grid" style="grid-template-columns:2fr 1fr">
+<div class="card"><form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div class="formgrid">{{ form.as_p }}</div><button class="btn">Importar e analisar</button></form>
+{% for r in resultados %}<div class="msg {% if r.ok %}success{% else %}error{% endif %}" style="margin-top:10px"><b>{{ r.arquivo }}</b>
+<ul style="margin:4px 0">{% for l in r.log %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endfor %}
+{% if resultados %}<p><a class="btn sec" href="{% url 'painel' %}">Ver painel</a> <a class="btn sec" href="{% url 'pendencias' %}">Pendências do gestor</a></p>{% endif %}
+</div>
+<div class="card"><h2>Como funciona</h2>
+<ul class="muted" style="padding-left:16px;line-height:1.6">
+<li><b>Folha de ponto</b>: PDF do espelho de ponto (texto, não digitalizado) ou planilha. Pode enviar vários meses de uma vez — inclusive meses futuros.</li>
+<li><b>Motivos de ajuste</b>: lista por colaborador/data (ou catálogo de códigos). Marcações com * / (I) sem motivo viram apontamento.</li>
+<li><b>Folha de pagamento</b>: rubricas por colaborador; preenche o salário base para valorizar HE, noturno e descontos.</li>
+<li><b>Cadastro</b>: escala (6x1, 5x2, 12x36), horário contratual e salário.</li>
+<li>Reimportar um mês substitui os dias daquele arquivo e preserva as confirmações já feitas pelos gestores.</li>
+<li>O arquivo original fica guardado com hash SHA-256 e é anexado às evidências.</li></ul>
+<p><a class="btn sec" href="{% url 'modelo' %}">Baixar modelo de planilha</a></p>
+<form method="post" action="{% url 'reprocessar' %}">{% csrf_token %}<button class="btn sec">Reprocessar tudo</button></form>
+</div></div>
+<div class="card"><h2>Histórico</h2><table><tr><th>Quando</th><th>Usuário</th><th>Tipo</th><th>Arquivo</th><th>Comp.</th><th>Registros</th><th>Status / log</th></tr>
+{% for i in importacoes %}<tr><td>{{ i.criado_em|date:"d/m/Y H:i" }}</td><td>{{ i.usuario }}</td><td>{{ i.get_tipo_display }}</td><td><a href="{% url 'baixar_importacao' i.pk %}">{{ i.nome_original }}</a><br><span class="muted">{{ i.sha256|truncatechars:20 }}</span></td><td>{{ i.competencia|date:"m/Y" }}</td><td class="num">{{ i.registros }}</td>
+<td><span class="tag {% if i.status == 'OK' %}g{% else %}r{% endif %}">{{ i.status }}</span> <span class="muted">{{ i.log|linebreaksbr }}</span></td></tr>{% endfor %}</table></div>
+{% endblock %}

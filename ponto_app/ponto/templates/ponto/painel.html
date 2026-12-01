@@ -1,0 +1,23 @@
+{% extends "ponto/base.html" %}{% block content %}
+<h1>Painel — competência {{ comp|date:"m/Y" }}</h1>
+{% include "ponto/_filtros.html" %}
+<div class="grid">
+<div class="kpi"><div class="n">{{ colabs_mes }}</div><div class="l">colaboradores com ponto no mês</div></div>
+<div class="kpi"><div class="n">{{ total }}</div><div class="l">apontamentos ativos</div></div>
+<div class="kpi"><div class="n">{{ abertas }}</div><div class="l">em aberto</div></div>
+<div class="kpi"><a href="{% url 'pendencias' %}" style="text-decoration:none;color:inherit"><div class="n" style="color:#b42318">{{ pend }}</div><div class="l">dias aguardando confirmação do gestor →</div></a></div>
+<div class="kpi"><a href="{% url 'feriados' %}" style="text-decoration:none;color:inherit"><div class="n">{{ feriados }}</div><div class="l">feriados trabalhados sem compensação →</div></a></div>
+</div>
+<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:14px">
+<div class="card"><h2>Por tipo de inconsistência</h2><table>
+{% for t, l, n in por_tipo %}<tr><td><a href="{% url 'inconsistencias' %}?tipo={{ t }}">{{ l }}</a></td><td class="num">{% if n %}<b>{{ n }}</b>{% else %}<span class="muted">0</span>{% endif %}</td></tr>{% endfor %}
+</table></div>
+<div><div class="card"><h2>Por unidade / setor</h2><table>
+{% for s in por_setor %}<tr><td>{{ s.colaborador__unidade__nome|default:"—" }}</td><td>{{ s.colaborador__setor__nome|default:"—" }}</td><td class="num">{{ s.n }}</td></tr>{% empty %}<tr><td class="muted">Sem apontamentos.</td></tr>{% endfor %}
+</table></div>
+<div class="card"><h2>Colaboradores com mais apontamentos</h2><table>
+{% for t in top %}<tr><td><a href="{% url 'colaborador' t.colaborador__id %}">{{ t.colaborador__nome }}</a></td><td class="num">{{ t.n }}</td></tr>{% empty %}<tr><td class="muted">—</td></tr>{% endfor %}
+</table></div></div></div>
+<div class="card"><h2>Últimas importações</h2><table><tr><th>Quando</th><th>Tipo</th><th>Arquivo</th><th>Comp.</th><th>Registros</th><th>Status</th></tr>
+{% for i in importacoes %}<tr><td>{{ i.criado_em|date:"d/m/Y H:i" }}</td><td>{{ i.get_tipo_display }}</td><td><a href="{% url 'baixar_importacao' i.pk %}">{{ i.nome_original }}</a></td><td>{{ i.competencia|date:"m/Y" }}</td><td class="num">{{ i.registros }}</td><td><span class="tag {% if i.status == 'OK' %}g{% else %}r{% endif %}">{{ i.status }}</span></td></tr>{% empty %}<tr><td colspan="6" class="muted">Nenhuma importação ainda. {% if pode_importar %}<a href="{% url 'importar' %}">Importar folhas de ponto</a>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

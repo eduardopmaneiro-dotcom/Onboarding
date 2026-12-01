@@ -1,0 +1,29 @@
+{% extends "ponto/base.html" %}{% load ponto_tags %}{% block content %}
+<p><a href="{% url 'colaboradores' %}">← Colaboradores</a></p>
+<h1>{{ c.nome }} <span class="muted">matrícula {{ c.matricula }} · {{ c.unidade|default:"—" }} / {{ c.setor.nome|default:"—" }} · {{ c.get_escala_display }}</span></h1>
+<form class="filtros" method="get"><div><label>Competência</label><select name="comp" onchange="this.form.submit()">{% for x in comps %}<option value="{{ x|date:'Y-m' }}" {% if x == comp %}selected{% endif %}>{{ x|date:'m/Y' }}</option>{% endfor %}</select></div></form>
+{% if r %}<div class="grid">
+<div class="kpi"><div class="n">{{ r.dias_trabalhados }}</div><div class="l">dias trabalhados</div></div>
+<div class="kpi"><div class="n">{{ r.he50_min|hhmm }}</div><div class="l">HE 50%</div></div>
+<div class="kpi"><div class="n">{{ r.he100_min|hhmm }}</div><div class="l">HE 100% (folga)</div></div>
+<div class="kpi"><div class="n">{{ r.atraso_min|hhmm }}</div><div class="l">atrasos na entrada</div></div>
+<div class="kpi"><div class="n">{{ r.noturno_min|hhmm }}</div><div class="l">horas noturnas (relógio)</div></div>
+<div class="kpi"><div class="n">{{ r.faltas_injustificadas }} / {{ r.faltas_pendentes }}</div><div class="l">faltas injust. / pendentes</div></div>
+<div class="kpi"><div class="n">{{ r.banco_saldo_mes_min|hhmm }}</div><div class="l">banco: saldo do mês (final {{ r.banco_saldo_final_min|hhmm }})</div></div>
+</div>{% endif %}
+{% if incs %}<div class="card" style="margin-top:12px"><h2 style="margin-top:0">Apontamentos do mês</h2>{% for i in incs %}
+<div style="margin:4px 0"><span class="tag {% if i.requer_gestor %}a{% else %}r{% endif %}">{{ i.get_tipo_display }}</span> <a href="{% url 'inconsistencia' i.pk %}">{{ i.descricao|truncatechars:180 }}</a> <a class="muted" href="{% url 'evidencia_pdf' i.pk %}" target="_blank">[PDF]</a></div>{% endfor %}</div>{% endif %}
+<h2>Espelho apurado</h2>
+<div class="scroll"><table><tr><th>Data</th><th>Dia</th><th>Marcações</th><th>Ocorrência</th><th>Tipo</th><th>Prev.</th><th>Trab.</th><th>Atraso</th><th>Saída ant.</th><th>HE</th><th>HE folga</th><th>Feriado</th><th>Noturno</th><th>Interv.</th><th>Interjor.</th><th>Apontamentos</th></tr>
+{% for x in linhas %}{% with d=x.d %}<tr class="{% if x.incs %}viol{% elif not d.marcacoes %}folga{% endif %}">
+<td>{{ d.data|date:"d/m" }}</td><td>{{ x.sem }}{% if d.eh_feriado %} <span class="tag a">feriado</span>{% endif %}</td><td>{{ d.marcacoes_texto }}</td><td>{{ d.ocorrencia }}</td>
+<td>{{ d.get_tipo_dia_display }}{% if d.classificacao_gestor %} <span class="tag g">{{ d.get_classificacao_gestor_display }}</span>{% endif %}</td>
+<td class="num">{{ d.previsto_min|hhmm0 }}</td><td class="num">{{ d.trabalhado_min|hhmm0 }}</td><td class="num">{{ d.atraso_min|hhmm0 }}</td><td class="num">{{ d.saida_antecipada_min|hhmm0 }}</td>
+<td class="num">{{ d.he_min|hhmm0 }}</td><td class="num">{{ d.he_folga_min|hhmm0 }}</td><td class="num">{{ d.feriado_min|hhmm0 }}</td><td class="num">{{ d.noturno_min|hhmm0 }}</td>
+<td class="num">{% if d.intervalo_min != None %}{{ d.intervalo_min }}m{% endif %}</td><td class="num">{{ d.interjornada_min|hhmm0 }}</td>
+<td>{% for i in x.incs %}<a class="tag r" href="{% url 'inconsistencia' i.pk %}">{{ i.get_tipo_display }}</a>{% endfor %}</td></tr>{% endwith %}
+{% empty %}<tr><td colspan="16" class="muted">Sem ponto importado nesta competência.</td></tr>{% endfor %}</table></div>
+{% if feriados %}<h2>Feriados trabalhados</h2><table><tr><th>Feriado</th><th>Horas</th><th>Compensado em</th><th>Prazo</th><th>Situação</th></tr>
+{% for f in feriados %}<tr><td>{{ f.feriado }}</td><td>{{ f.minutos_trabalhados|hhmm }}</td><td>{{ f.data_compensacao|date:"d/m/Y"|default:"—" }}</td><td>{{ f.prazo|date:"d/m/Y" }}</td><td>{{ f.get_status_display }}</td></tr>{% endfor %}</table>{% endif %}
+{% if form %}<div class="card" style="margin-top:14px"><h2 style="margin-top:0">Cadastro e jornada contratual</h2><form method="post">{% csrf_token %}<div class="formgrid">{{ form.as_p }}</div><button class="btn">Salvar e reprocessar</button></form></div>{% endif %}
+{% endblock %}

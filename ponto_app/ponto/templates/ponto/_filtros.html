@@ -1,0 +1,10 @@
+<form class="filtros" method="get">
+<div><label>Competência</label><select name="comp" onchange="this.form.submit()">
+{% for c in comps %}<option value="{{ c|date:'Y-m' }}" {% if c == comp %}selected{% endif %}>{{ c|date:'m/Y' }}</option>{% empty %}<option>{{ comp|date:'m/Y' }}</option>{% endfor %}</select></div>
+<div><label>Unidade</label><select name="unidade"><option value="">Todas</option>{% for u in unidades %}<option value="{{ u.pk }}" {% if f.unidade == u.pk|stringformat:'s' %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></div>
+<div><label>Setor</label><select name="setor"><option value="">Todos</option>{% for s in setores %}<option value="{{ s.pk }}" {% if f.setor == s.pk|stringformat:'s' %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+{% if mostrar_tipo %}<div><label>Inconsistência</label><select name="tipo"><option value="">Todas</option>{% for t, l in tipos %}<option value="{{ t }}" {% if f.tipo == t %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div><label>Status</label><select name="status"><option value="">Todos</option>{% for t, l in status_choices %}<option value="{{ t }}" {% if f.status == t %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endif %}
+<div><label>Colaborador</label><input name="q" value="{{ f.q|default:'' }}" placeholder="nome ou matrícula"></div>
+<div><button class="btn">Filtrar</button></div>
+</form>

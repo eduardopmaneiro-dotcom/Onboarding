@@ -1,0 +1,19 @@
+{% extends "ponto/base.html" %}{% load ponto_tags %}{% block content %}
+<h1>Feriados trabalhados e compensações</h1>
+<form class="filtros" method="get"><div><label>Situação</label><select name="status"><option value="">Todos (exceto 12x36)</option>{% for v, l in status_choices %}<option value="{{ v }}" {% if f.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div><label>Unidade</label><select name="unidade"><option value="">Todas</option>{% for u in unidades %}<option value="{{ u.pk }}" {% if f.unidade == u.pk|stringformat:'s' %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></div><button class="btn">Filtrar</button></form>
+<div class="scroll"><table><tr><th>Feriado</th><th>Colaborador</th><th>Setor</th><th>Horas trabalhadas</th><th>Compensado em</th><th>Prazo</th><th>Situação</th><th>Ação</th></tr>
+{% for c in comps_fer %}<tr>
+<td><b>{{ c.feriado.data|date:"d/m/Y" }}</b> {{ c.feriado.nome }}</td><td><a href="{% url 'colaborador' c.colaborador.pk %}">{{ c.colaborador.nome }}</a></td><td>{{ c.colaborador.setor.nome|default:"—" }}</td>
+<td class="num">{{ c.minutos_trabalhados|hhmm }}</td><td>{{ c.data_compensacao|date:"d/m/Y"|default:"—" }}{% if c.origem == 'MANUAL' %} <span class="tag">manual</span>{% endif %}</td><td>{{ c.prazo|date:"d/m/Y" }}</td>
+<td><span class="tag {% if c.status == 'VENCIDO' %}r{% elif c.status == 'PENDENTE' %}a{% else %}g{% endif %}">{{ c.get_status_display }}</span></td>
+<td>{% if pode_tratar %}<form method="post" action="{% url 'compensacao_manual' c.pk %}" style="display:flex;gap:4px">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+{% if c.status == 'PENDENTE' or c.status == 'VENCIDO' %}<input type="date" name="data"><button class="btn pq" name="acao" value="compensar">Compensado</button><button class="btn pq sec" name="acao" value="pago">Pago em dobro</button>
+{% else %}<button class="btn pq sec" name="acao" value="reabrir">Reabrir</button>{% endif %}</form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="muted">Nenhum feriado trabalhado encontrado.</td></tr>{% endfor %}</table></div>
+<p class="muted">A compensação é reconhecida automaticamente quando, dentro do prazo, há um dia de folga com ocorrência "compensação"/"folga feriado" ou classificado pelo gestor como folga compensatória.
+Escala 12x36: feriados considerados compensados (art. 59-A) — ajustável em Regras.</p>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<div class="card"><h2>Calendário de feriados</h2><table>{% for fe in lista_feriados %}<tr><td>{{ fe.data|date:"d/m/Y" }}</td><td>{{ fe.nome }}</td><td class="muted">{{ fe.get_abrangencia_display }}</td></tr>{% endfor %}</table></div>
+{% if pode_configurar %}<div class="card"><h2>Cadastrar feriado / ponto facultativo da CCT</h2><form method="post">{% csrf_token %}<div class="formgrid">{{ form.as_p }}</div><button class="btn">Adicionar</button></form></div>{% endif %}
+</div>{% endblock %}

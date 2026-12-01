@@ -1,0 +1,23 @@
+{% extends "ponto/base.html" %}{% block content %}
+<h1>Confirmação com o gestor — fechamento {{ comp|date:"m/Y" }}</h1>
+<p class="muted">Dias com falta, sem nenhum registro ou com marcação ímpar. O gestor informa o que aconteceu; se trabalhou, informa os horários
+(entram como marcação ajustada, com o nome do gestor como motivo). O ponto é recalculado na hora.</p>
+{% include "ponto/_filtros.html" %}
+{% if itens %}
+<form method="post" action="{% url 'confirmar_pendencias' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+<div class="scroll"><table><tr><th><input type="checkbox" onclick="document.querySelectorAll('.chk').forEach(c=>c.checked=this.checked)"></th><th>Colaborador</th><th>Setor</th><th>Data</th><th>Situação</th><th>Marcações / ocorrência</th><th>Sugestão do sistema</th><th>Classificação</th><th>Horários (se trabalhou)</th><th>Observação</th></tr>
+{% for x in itens %}<tr>
+<td><input type="checkbox" class="chk" name="inc" value="{{ x.i.pk }}"></td>
+<td><a href="{% url 'colaborador' x.i.colaborador.pk %}">{{ x.i.colaborador.nome }}</a></td><td>{{ x.i.colaborador.setor.nome|default:"—" }}</td>
+<td style="white-space:nowrap"><b>{{ x.d.data|date:"d/m" }}</b> {{ x.sem }}</td>
+<td><span class="tag a">{{ x.i.get_tipo_display }}</span></td><td>{{ x.d.marcacoes_texto }} {{ x.d.ocorrencia }}</td>
+<td class="muted">{{ x.d.sugestao }}</td>
+<td><select name="classif_{{ x.i.pk }}" onchange="this.closest('tr').querySelector('.chk').checked=true">{% for v, l in classif %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></td>
+<td><input name="horarios_{{ x.i.pk }}" size="18" placeholder="08:00 12:00 13:00 17:00" value="{% if x.i.tipo == 'MARCACAO_INCOMPLETA' %}{% endif %}"></td>
+<td><input name="obs_{{ x.i.pk }}" size="18"></td></tr>{% endfor %}</table></div>
+{% if pode_tratar %}<p><button class="btn" name="acao" value="salvar">Salvar classificações marcadas</button>
+<button class="btn sec" name="acao" value="aceitar_sugestao">Aceitar sugestão "provável folga" nos marcados</button></p>{% endif %}
+</form>
+<p class="muted">Para enviar aos gestores por e-mail: <a href="{% url 'exportar' 'xlsx' %}?{{ request.GET.urlencode }}">Excel com a aba "Confirmar com gestor"</a>.</p>
+{% else %}<div class="card">Nenhuma pendência de confirmação para os filtros atuais. ✅</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "ponto/base.html" %}{% block content %}<h1>Log de auditoria</h1>
+<table><tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Objeto</th><th>Detalhe</th></tr>
+{% for l in logs %}<tr><td>{{ l.criado_em|date:"d/m/Y H:i" }}</td><td>{{ l.usuario }}</td><td>{{ l.acao }}</td><td>{{ l.objeto }}</td><td class="muted">{{ l.detalhe|truncatechars:200 }}</td></tr>{% endfor %}</table>{% endblock %}

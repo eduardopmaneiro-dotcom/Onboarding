@@ -1,0 +1,18 @@
+{% extends "ponto/base.html" %}{% block content %}
+<h1>Relatórios para os gestores — {{ comp|date:"m/Y" }}</h1>
+<div class="card"><form method="get" class="filtros" id="f">
+<div><label>Competência</label><select name="comp">{% for c in comps %}<option value="{{ c|date:'Y-m' }}" {% if c == comp %}selected{% endif %}>{{ c|date:'m/Y' }}</option>{% endfor %}</select></div>
+<div><label>Unidade</label><select name="unidade"><option value="">Todas</option>{% for u in unidades %}<option value="{{ u.pk }}">{{ u }}</option>{% endfor %}</select></div>
+<div><label>Setor</label><select name="setor"><option value="">Todos</option>{% for s in setores %}<option value="{{ s.pk }}">{{ s }}</option>{% endfor %}</select></div>
+<div><label>Inconsistência</label><select name="tipo"><option value="">Todas</option>{% for t, l in tipos %}<option value="{{ t }}">{{ l }}</option>{% endfor %}</select></div>
+<div><label>Status</label><select name="status"><option value="">Todos</option>{% for t, l in status_choices %}<option value="{{ t }}">{{ l }}</option>{% endfor %}</select></div>
+</form>
+<p><button class="btn" onclick="go('{% url 'exportar' 'zip' %}')">📦 ZIP por unidade/setor (Excel + dossiê PDF + evidências)</button>
+<button class="btn sec" onclick="go('{% url 'exportar' 'xlsx' %}')">Excel de apontamentos</button>
+<button class="btn sec" onclick="go('{% url 'exportar' 'pdf' %}')">Dossiê PDF</button>
+<button class="btn sec" onclick="go('{% url 'fechamento_xlsx' %}')">Planilha de fechamento (folha)</button></p>
+<ul class="muted"><li><b>ZIP</b>: uma pasta por unidade/setor, pronta para encaminhar a cada gestor — contém o Excel (resumo, apontamentos, dias a confirmar, feriados), o dossiê PDF e um PDF de evidência por apontamento, com a página original da folha de ponto destacada.</li>
+<li><b>Excel de apontamentos</b>: aba "Confirmar com gestor" já vem com colunas para o gestor preencher (falta injustificada / atestado / folga / trabalhou + horários).</li></ul>
+</div>
+<script>function go(u){location.href=u+'?'+new URLSearchParams(new FormData(document.getElementById('f'))).toString()}</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "ponto/base.html" %}{% load ponto_tags %}{% block content %}
+<h1>Fechamento e banco de horas — {{ comp|date:"m/Y" }}</h1>
+{% include "ponto/_filtros.html" %}
+<p><a class="btn" href="{% url 'fechamento_xlsx' %}?{{ request.GET.urlencode }}">⬇ Planilha de fechamento (Excel) para a folha</a>
+{% if cfg.he_vai_para_banco %}<span class="tag a">HE 50% e atrasos estão indo para o banco de horas</span>{% endif %}</p>
+<div class="scroll"><table><tr><th>Colaborador</th><th>Setor</th><th>Dias trab.</th><th>Faltas inj.</th><th>DSR desc.</th><th>Pendentes</th><th>Atrasos</th><th>A descontar</th><th>HE 50%</th><th>HE 100%</th><th>Feriado dobro</th><th>Noturno (red.)</th><th>Intra supr.</th><th>Inter supr.</th><th>Banco ant.</th><th>Banco mês</th><th>Banco final</th><th>R$ a pagar</th><th>R$ a descontar</th></tr>
+{% for c, r in linhas %}<tr><td><a href="{% url 'colaborador' c.pk %}">{{ c.nome }}</a></td><td>{{ c.setor.nome|default:"—" }}</td>
+<td class="num">{{ r.dias_trabalhados }}</td><td class="num">{{ r.faltas_injustificadas }}</td><td class="num">{{ r.dsr_perdidos }}</td>
+<td class="num">{% if r.faltas_pendentes %}<span class="tag r">{{ r.faltas_pendentes }}</span>{% else %}0{% endif %}</td>
+<td class="num">{{ r.atraso_min|hhmm0 }}</td><td class="num">{{ r.debito_min|hhmm0 }}</td><td class="num">{{ r.he50_min|hhmm0 }}</td><td class="num">{{ r.he100_min|hhmm0 }}</td>
+<td class="num">{{ r.feriado_dobro_min|hhmm0 }}</td><td class="num">{{ r.noturno_reduzido_min|hhmm0 }}</td><td class="num">{{ r.intra_suprimida_min|hhmm0 }}</td><td class="num">{{ r.inter_suprimida_min|hhmm0 }}</td>
+<td class="num">{{ r.banco_saldo_anterior_min|hhmm }}</td><td class="num">{{ r.banco_saldo_mes_min|hhmm }}</td><td class="num"><b>{{ r.banco_saldo_final_min|hhmm }}</b></td>
+<td class="num">{% if r.salario_base %}{{ r.v_proventos|reais }}{% else %}<span class="muted" title="Importe a folha de pagamento ou cadastre o salário">sem salário</span>{% endif %}</td>
+<td class="num">{% if r.salario_base %}{{ r.v_descontos|reais }}{% endif %}</td></tr>
+{% empty %}<tr><td colspan="19" class="muted">Sem ponto nesta competência.</td></tr>{% endfor %}
+{% if linhas %}<tr style="font-weight:600"><td>Total</td><td></td><td class="num">{{ tot.dias_trabalhados }}</td><td class="num">{{ tot.faltas_injustificadas }}</td><td class="num">{{ tot.dsr_perdidos }}</td><td class="num">{{ tot.faltas_pendentes }}</td><td class="num">{{ tot.atraso_min|hhmm }}</td><td class="num">{{ tot.debito_min|hhmm }}</td><td class="num">{{ tot.he50_min|hhmm }}</td><td class="num">{{ tot.he100_min|hhmm }}</td><td class="num">{{ tot.feriado_dobro_min|hhmm }}</td><td class="num">{{ tot.noturno_reduzido_min|hhmm }}</td><td class="num">{{ tot.intra_suprimida_min|hhmm }}</td><td class="num">{{ tot.inter_suprimida_min|hhmm }}</td><td></td><td class="num">{{ tot.banco_saldo_mes_min|hhmm }}</td><td></td><td></td><td></td></tr>{% endif %}
+</table></div>
+{% if conf %}<h2>Conferência ponto × folha de pagamento — divergências</h2>
+<table><tr><th>Colaborador</th><th>Item</th><th>Lançado na folha</th><th>Apurado no ponto</th><th>Diferença</th><th>Rubricas da folha</th></tr>
+{% for c, x in conf %}<tr class="viol"><td><a href="{% url 'colaborador' c.pk %}">{{ c.nome }}</a></td><td>{{ x.rubrica }}</td><td class="num">{{ x.folha|default_if_none:"—" }}</td><td class="num">{{ x.ponto }}</td><td class="num"><b>{{ x.dif }}</b></td><td class="muted">{{ x.itens }}</td></tr>{% endfor %}</table>
+<p class="muted">Horas em decimal. Diferença positiva = ponto apurou mais do que a folha pagou (risco de passivo); negativa = folha pagou mais que o ponto.</p>{% endif %}
+<p class="muted">"A descontar" = horas devidas no dia (previsto − trabalhado) após a tolerância do art. 58 §1º — se o colaborador chegou atrasado e compensou no mesmo dia, não há desconto. "Atrasos" mostra só a entrada tardia, para gestão.
+Valores em R$ são estimativas para conferência (dependem da CCT e da base de cálculo do sistema de folha).</p>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% load ponto_tags %}<!DOCTYPE html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Auditoria de Ponto{% endblock %}</title>
+<style>
+:root{--azul:#1f3b57;--azul2:#2e5a85;--cinza:#f4f6f9;--borda:#dde3ea;--verm:#b42318;--verm-bg:#fde2e2;--amar-bg:#fff6d6;--verde:#127a3a;--verde-bg:#e3f5e8}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;font-size:14px;color:#1d2733;background:var(--cinza)}
+header{background:var(--azul);color:#fff;display:flex;align-items:center;gap:18px;padding:0 18px;height:52px;position:sticky;top:0;z-index:5}
+header b{font-size:16px;white-space:nowrap}nav{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+nav a{color:#dbe6f2;text-decoration:none;padding:7px 8px;border-radius:6px;font-size:13px}nav a:hover,nav a.on{background:var(--azul2);color:#fff}
+.user{font-size:12px;color:#c9d6e3;white-space:nowrap}.user a{color:#fff}
+main{padding:18px;max-width:1500px;margin:auto}h1{font-size:20px;margin:4px 0 14px}h2{font-size:16px;margin:18px 0 8px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:14px;margin-bottom:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.kpi{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:12px}.kpi .n{font-size:26px;font-weight:600}.kpi .l{color:#5b6b7c;font-size:12px}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{border-bottom:1px solid var(--borda);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eef2f7;font-size:12px;color:#33475b}tr.viol td{background:var(--verm-bg)}tr.folga td{color:#7b8794}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;background:#e8eef5;color:#33475b;margin:1px}
+.tag.r{background:var(--verm-bg);color:var(--verm)}.tag.a{background:var(--amar-bg);color:#8a5a00}.tag.g{background:var(--verde-bg);color:var(--verde)}
+.btn{display:inline-block;background:var(--azul2);color:#fff;border:0;border-radius:6px;padding:7px 12px;text-decoration:none;cursor:pointer;font-size:13px}
+.btn.sec{background:#fff;color:var(--azul2);border:1px solid var(--azul2)}.btn.pq{padding:3px 8px;font-size:12px}
+form.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}form.filtros label{font-size:11px;color:#5b6b7c;display:block}
+input,select,textarea{font:inherit;padding:5px 7px;border:1px solid #c5ced8;border-radius:6px;background:#fff}
+.msg{padding:9px 12px;border-radius:8px;margin-bottom:10px}.msg.success{background:var(--verde-bg)}.msg.error{background:var(--verm-bg)}.msg.warning{background:var(--amar-bg)}
+.muted{color:#6b7a8a;font-size:12px}.num{text-align:right;white-space:nowrap}.scroll{overflow:auto}
+.formgrid p{display:inline-block;margin:6px 14px 6px 0;vertical-align:top}.formgrid label{display:block;font-size:12px;color:#5b6b7c}.helptext{display:block;font-size:11px;color:#8896a5;max-width:260px}
+</style></head><body>
+{% if user.is_authenticated %}
+<header><b>⏱ Auditoria de Ponto</b>
+<nav>{% with u=request.resolver_match.url_name %}
+<a href="{% url 'painel' %}" class="{% if u == 'painel' %}on{% endif %}">Painel</a>
+{% if pode_importar %}<a href="{% url 'importar' %}" class="{% if u == 'importar' %}on{% endif %}">Importar</a>{% endif %}
+<a href="{% url 'inconsistencias' %}" class="{% if u == 'inconsistencias' or u == 'inconsistencia' %}on{% endif %}">Inconsistências</a>
+<a href="{% url 'pendencias' %}" class="{% if u == 'pendencias' %}on{% endif %}">Confirmar c/ gestor</a>
+<a href="{% url 'feriados' %}" class="{% if u == 'feriados' %}on{% endif %}">Feriados</a>
+<a href="{% url 'fechamento' %}" class="{% if u == 'fechamento' %}on{% endif %}">Fechamento / banco</a>
+<a href="{% url 'colaboradores' %}" class="{% if u == 'colaboradores' or u == 'colaborador' %}on{% endif %}">Colaboradores</a>
+<a href="{% url 'relatorios' %}" class="{% if u == 'relatorios' %}on{% endif %}">Relatórios</a>
+{% if pode_configurar %}<a href="{% url 'configuracao' %}" class="{% if u == 'configuracao' %}on{% endif %}">Regras</a>
+<a href="{% url 'auditoria' %}" class="{% if u == 'auditoria' %}on{% endif %}">Log</a>{% endif %}
+{% endwith %}</nav>
+<span class="user">{{ user.get_full_name|default:user.username }} · {{ meu_perfil.get_papel_display }} ·
+{% if user.is_staff %}<a href="/admin/">usuários</a> · {% endif %}<a href="{% url 'senha' %}">senha</a> ·
+<form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button style="background:none;border:0;color:#fff;cursor:pointer;padding:0;font:inherit;text-decoration:underline">sair</button></form></span>
+</header>{% endif %}
+<main>
+{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main></body></html>

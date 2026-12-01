@@ -1,0 +1,18 @@
+{% extends "ponto/base.html" %}{% load ponto_tags %}{% block content %}
+<h1>Inconsistências — {{ comp|date:"m/Y" }} <span class="muted">({{ incs|length }})</span></h1>
+{% with mostrar_tipo=1 %}{% include "ponto/_filtros.html" %}{% endwith %}
+<p><a class="btn sec" href="{% url 'exportar' 'xlsx' %}?{{ request.GET.urlencode }}">Excel</a>
+<a class="btn sec" href="{% url 'exportar' 'pdf' %}?{{ request.GET.urlencode }}">Dossiê PDF com evidências</a>
+<a class="btn sec" href="{% url 'exportar' 'zip' %}?{{ request.GET.urlencode }}">ZIP por setor (enviar aos gestores)</a></p>
+<div class="scroll"><table><tr><th>Unidade / setor</th><th>Colaborador</th><th>Inconsistência</th><th>Período</th><th>Qtde</th><th>Constatação</th><th>Status</th><th></th></tr>
+{% for i in incs %}<tr>
+<td>{{ i.colaborador.unidade|default:"—" }}<br><span class="muted">{{ i.colaborador.setor.nome|default:"—" }}</span></td>
+<td><a href="{% url 'colaborador' i.colaborador.pk %}">{{ i.colaborador.nome }}</a><br><span class="muted">{{ i.colaborador.matricula }}</span></td>
+<td><span class="tag {% if i.requer_gestor %}a{% else %}r{% endif %}">{{ i.get_tipo_display }}</span></td>
+<td style="white-space:nowrap">{{ i.data_inicio|date:"d/m" }}{% if i.data_fim != i.data_inicio %}–{{ i.data_fim|date:"d/m" }}{% endif %}</td>
+<td class="num">{% if i.tipo == 'DIAS_CONSECUTIVOS' %}{{ i.quantidade }} dias{% elif i.tipo == 'DOMINGOS_CONSECUTIVOS' %}{{ i.quantidade }} dom.{% elif i.tipo in 'MARCACAO_INCOMPLETA AJUSTE_SEM_MOTIVO SEM_REGISTRO FALTA_CONFIRMAR ESCALA_NAO_CADASTRADA' %}—{% else %}{{ i.quantidade|hhmm }}{% endif %}</td>
+<td style="max-width:520px">{{ i.descricao }}</td>
+<td><span class="tag {% if i.status == 'ABERTA' %}r{% else %}g{% endif %}">{{ i.get_status_display }}</span></td>
+<td style="white-space:nowrap"><a class="btn pq" href="{% url 'inconsistencia' i.pk %}">Ver</a> <a class="btn pq sec" href="{% url 'evidencia_pdf' i.pk %}" target="_blank">PDF</a></td></tr>
+{% empty %}<tr><td colspan="8" class="muted">Nenhuma inconsistência com os filtros atuais.</td></tr>{% endfor %}</table></div>
+{% endblock %}

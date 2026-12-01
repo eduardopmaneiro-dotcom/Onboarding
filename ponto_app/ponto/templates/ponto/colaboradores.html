@@ -1,0 +1,9 @@
+{% extends "ponto/base.html" %}{% block content %}
+<h1>Colaboradores</h1>
+{% include "ponto/_filtros.html" %}
+<div class="scroll"><table><tr><th>Matrícula</th><th>Nome</th><th>Cargo</th><th>Unidade</th><th>Setor</th><th>Escala</th><th>Horário</th><th>Salário</th><th>Apontamentos {{ comp|date:"m/Y" }}</th></tr>
+{% for c in colaboradores %}<tr><td>{{ c.matricula }}</td><td><a href="{% url 'colaborador' c.pk %}">{{ c.nome }}</a></td><td>{{ c.cargo }}</td><td>{{ c.unidade|default:"—" }}</td><td>{{ c.setor.nome|default:"—" }}</td>
+<td>{% if c.escala == 'A_DEFINIR' %}<span class="tag r">a definir</span>{% else %}{{ c.get_escala_display }}{% endif %}</td>
+<td>{% if c.entrada %}{{ c.entrada|time:"H:i" }}–{{ c.saida|time:"H:i" }} ({{ c.intervalo_min }}m){% else %}<span class="tag r">sem horário</span>{% endif %}</td>
+<td class="num">{% if c.salario_base %}{{ c.salario_base }}{% else %}<span class="muted">—</span>{% endif %}</td><td class="num">{{ c.n_incs }}</td></tr>
+{% empty %}<tr><td colspan="9" class="muted">Nenhum colaborador.</td></tr>{% endfor %}</table></div>{% endblock %}
