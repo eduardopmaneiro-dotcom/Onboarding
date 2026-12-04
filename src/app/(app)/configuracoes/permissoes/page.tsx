@@ -8,7 +8,7 @@ import { togglePermissionAction } from "../actions";
 
 export const metadata = { title: "Permissões" };
 
-const ROLES: Role[] = ["ADMIN", "RH", "GESTOR"];
+const ROLES: Role[] = ["ADMIN", "RH", "GESTOR", "COLABORADOR"];
 
 export default async function PermissionsPage() {
   await requirePermission("permissions.manage");

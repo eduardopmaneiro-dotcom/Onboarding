@@ -4,7 +4,7 @@ import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { recordAudit } from "@/lib/audit";
-import type { PermissionCode } from "@/lib/permissions";
+import { PORTAL_ONLY, type PermissionCode } from "@/lib/permissions";
 
 export type CurrentUser = {
   id: string;
@@ -43,7 +43,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     unitId: user.unitId,
     managerId: user.manager?.id ?? null,
     mustChangePassword: user.mustChangePassword,
-    permissions: new Set(grants.map((g) => g.permission.code as PermissionCode)),
+    // Defesa em profundidade: o perfil Colaborador nunca recebe permissões além do portal
+    permissions: new Set(grants.map((g) => g.permission.code as PermissionCode).filter((c) => user.role !== "COLABORADOR" || PORTAL_ONLY.includes(c))),
   };
 });
 

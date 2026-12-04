@@ -24,6 +24,7 @@ enum Role {
   ADMIN // Administrador do sistema
   RH // Equipe de Recursos Humanos (corporativo ou de unidade)
   GESTOR // Gestor de área/departamento
+  COLABORADOR // Portal do colaborador: apenas os próprios dados autorizados
 }
 
 model User {
@@ -178,6 +179,8 @@ model Position {
   defaultDepartmentName String?
   /// Outras grafias do cargo (aprendidas na importação: "Ass. Governança", "garçom"…)
   aliases               String[]              @default([])
+  /// Cargo unificado em outro (tratamento de duplicidade) — o histórico continua apontando para este
+  mergedIntoId          String?
   active                Boolean               @default(true)
   createdAt             DateTime              @default(now())
   updatedAt             DateTime              @updatedAt
@@ -2000,4 +2003,53 @@ model DataImport {
   createdAt   DateTime @default(now())
 
   @@index([sha256])
+}
+
+// ───────────────────────── INTEGRAÇÕES (Fase 8) ─────────────────────────
+
+/// Vínculo entre um registro da plataforma e o registro correspondente em um sistema externo
+/// (ex.: Sólides Gestão). externalId = id no sistema externo; o externo_id enviado é o id local.
+model ExternalLink {
+  id              String    @id @default(cuid())
+  system          String // SOLIDES
+  entityType      String // Unit | Department | Position | Employee
+  entityId        String
+  externalId      String?
+  /// LOCAL = criado pela plataforma; VINCULADO = registro que já existia no sistema externo
+  origin          String    @default("LOCAL")
+  lastSyncedAt    DateTime?
+  lastPayloadHash String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([system, entityType, entityId])
+  @@index([system, entityType, externalId])
+}
+
+enum IntegrationJobStatus {
+  PENDENTE
+  ENVIADO
+  FALHOU
+  CANCELADO
+}
+
+/// Fila de envio para sistemas externos (com tentativas e registro da resposta).
+model IntegrationJob {
+  id            String               @id @default(cuid())
+  system        String
+  operation     String // UNIDADE | DEPARTAMENTO | CARGO | COLABORADOR | DESLIGAMENTO | VINCULO
+  entityType    String
+  entityId      String
+  status        IntegrationJobStatus @default(PENDENTE)
+  attempts      Int                  @default(0)
+  nextAttemptAt DateTime             @default(now())
+  httpStatus    Int?
+  lastError     String?              @db.Text
+  response      Json?
+  createdById   String?
+  createdAt     DateTime             @default(now())
+  sentAt        DateTime?
+
+  @@index([system, status, nextAttemptAt])
+  @@index([entityType, entityId])
 }

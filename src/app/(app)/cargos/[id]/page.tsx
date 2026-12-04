@@ -8,6 +8,7 @@ import { EDUCATION_LABEL, NOT_AUTOMATIC } from "@/modules/career/constants";
 import { ActionForm, Field, SelectField, Submit, TextAreaField } from "@/components/forms";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { brl } from "@/components/rem-tabs";
+import { HistoryCard } from "@/components/history-card";
 import { descriptorDraftAction, descriptorFileAction, descriptorPublishAction } from "../../carreira/actions";
 
 export const metadata = { title: "Cargo" };
@@ -133,6 +134,7 @@ export default async function PositionPage({ params }: { params: Promise<{ id: s
             ))}
             <p className="mt-2 text-[11px] text-stone-400">{NOT_AUTOMATIC}</p>
           </Card>
+          <HistoryCard user={user} entityType="Position" entityId={id} />
           {can(user, "candidatos.view") && <Card title="Banco de talentos"><Link href={`/banco-de-talentos?cargo=${id}`} className="text-sm text-gold-600 hover:underline">Ver candidatos compatíveis com este cargo →</Link></Card>}
         </div>
       </div>

@@ -258,7 +258,7 @@ export async function setExternalCheck(user: CurrentUser, applicationId: string,
     const rh = app.interviews[0]?.result ?? "PENDENTE";
     const mgr = await latestDecision(tx, applicationId);
     await setStatus(tx, applicationId, deriveStatus(rh, status, mgr));
-    await recordEvent(tx, { candidateId: app.candidateId, applicationId, type: "AVALIACAO_EXTERNA", summary: `Avaliação externa: ${EXTERNAL_LABEL[status]}${note ? ` · ${note}` : ""}`, actorUserId: user.id });
+    await recordEvent(tx, { candidateId: app.candidateId, applicationId, type: "AVALIACAO_EXTERNA", summary: `Avaliação externa: ${EXTERNAL_LABEL[status]}`, actorUserId: user.id }); // a observação (dado sensível) fica só na candidatura, visível ao RH
   });
 }
 

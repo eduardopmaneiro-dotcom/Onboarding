@@ -1,0 +1,47 @@
+# Backup lógico diário do banco de produção (Neon) — cópia fora do provedor do banco.
+# Pré-requisitos (GitHub › Settings › Secrets and variables › Actions):
+#   DATABASE_URL_UNPOOLED  — conexão DIRETA do Neon (não a do pooler)
+#   BACKUP_GPG_PUBLIC_KEY  — chave pública GPG (armor) de quem pode restaurar; a privada nunca vai ao GitHub
+# Sem os dois segredos o job falha de propósito (nunca guarda dump sem cifra).
+name: backup-diario
+on:
+  schedule:
+    - cron: "17 6 * * *" # 03:17 em Brasília
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Verificar segredos
+        env:
+          DB: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          KEY: ${{ secrets.BACKUP_GPG_PUBLIC_KEY }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$KEY" ]; then echo "::error::Configure DATABASE_URL_UNPOOLED e BACKUP_GPG_PUBLIC_KEY"; exit 1; fi
+      - name: Instalar cliente PostgreSQL 16
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16
+      - name: Dump cifrado
+        env:
+          DB: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          KEY: ${{ secrets.BACKUP_GPG_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          echo "$KEY" | gpg --batch --import
+          RCPT=$(gpg --list-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
+          STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          /usr/lib/postgresql/16/bin/pg_dump --format=custom --no-owner --no-privileges --compress=9 "${DB%%\?schema=*}" \
+            | gpg --batch --yes --trust-model always --encrypt --recipient "$RCPT" --output "riale_rh_db_$STAMP.dump.gpg"
+          ls -l riale_rh_db_*.gpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: riale-rh-backup
+          path: riale_rh_db_*.dump.gpg
+          retention-days: 30

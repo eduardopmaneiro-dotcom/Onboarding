@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { notifyChange } from "@/modules/integrations/solides/service";
+import { revokePortal } from "@/modules/portal/service";
 import type { Prisma, TerminationType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { recordAudit } from "@/lib/audit";
@@ -121,6 +123,7 @@ export async function createDirectEmployee(actor: CurrentUser, raw: unknown) {
     internalId: d.internalId ?? null, admission: d.admissionDate,
   }, rule, { onlyFutureMilestones: true }));
   await recordAudit({ entityType: "Employee", entityId: emp.id, action: "CREATE", actorId: actor.id, actorRole: actor.role, newValue: { origin: "CADASTRO_DIRETO", admissionDate: d.admissionDate, positionId: d.positionId, departmentId: d.departmentId } });
+  await notifyChange("COLABORADOR", emp.id, actor.id);
   return emp;
 }
 
@@ -214,6 +217,8 @@ export async function terminateEmployee(actor: CurrentUser, employeeId: string, 
     if (e.candidateId) await recordEvent(tx, { candidateId: e.candidateId, applicationId: e.applicationId, type: "STATUS", summary: `Colaborador desligado em ${fmtDate(localToDate(d.date))} (${TERMINATION_LABEL[d.type]}${inProbation ? ", durante a experiência" : ""})`, actorUserId: actor.id });
   });
   await recordAudit({ entityType: "Employee", entityId: e.id, action: "STATUS_CHANGE", actorId: actor.id, actorRole: actor.role, previousValue: { status: e.status }, newValue: { status: "DESLIGADO", date: d.date, type: d.type, inProbation } });
+  await notifyChange("DESLIGAMENTO", e.id, actor.id);
+  await revokePortal(null, e.id, "Desligamento do colaborador");
 }
 
 /** Agenda da experiência: marcos pendentes de colaboradores ativos, com prazo e atraso. */

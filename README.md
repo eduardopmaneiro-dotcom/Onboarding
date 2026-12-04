@@ -7,7 +7,13 @@ indicadores e carreira.
 > **Carga de dados da empresa** (cargos/descritivos do relatório institucional, quadro, salários, folha, encargos):
 > ver [`docs/CARGA-DADOS.md`](docs/CARGA-DADOS.md).
 >
-> **Fase atual: 7 — Estrutura organizacional e desenvolvimento de carreira** (descritivos versionados
+> **Fase atual: 8 — Integrações e consolidação** (integração com a Sólides Gestão pela API oficial,
+> com fila, conciliação e exportação Excel de contingência; duplicidades, validação, histórico,
+> unificação de cargos; portal do colaborador ativo; relatório executivo consolidado em 8 seções;
+> retenção/descarte LGPD e revisão de acessos; backup diário cifrado; teste do fluxo completo e
+> teste de segurança — ver [`docs/INTEGRACOES.md`](docs/INTEGRACOES.md) e
+> [`docs/SEGURANCA-LGPD.md`](docs/SEGURANCA-LGPD.md); **pendências de credenciais no fim desses
+> documentos**), sobre a **Fase 7 — Estrutura organizacional e desenvolvimento de carreira** (descritivos versionados
 > com requisitos mínimos separados do PDI, plano de cargos e salários com faixas, trilhas visuais
 > configuráveis, banco de talentos por compatibilidade, portal do colaborador preparado e indicadores
 > de carreira — ver [`docs/CARREIRA.md`](docs/CARREIRA.md)), sobre a **Fase 6 — Remuneração, benefícios e inteligência de mercado** (salário-base por cargo e
@@ -34,6 +40,8 @@ indicadores e carreira.
 
 | Documento | Conteúdo |
 |---|---|
+| [`docs/INTEGRACOES.md`](docs/INTEGRACOES.md) | **Sólides: o que a API cobre, ativação, correspondência de valores, exportação e pendências** |
+| [`docs/SEGURANCA-LGPD.md`](docs/SEGURANCA-LGPD.md) | **Revisão de dados sensíveis, retenção/descarte, qualidade de dados, teste de segurança, backup e pendências** |
 | [`docs/COMUNICACAO.md`](docs/COMUNICACAO.md) | **E-mails aos gestores: como funciona, configuração do e-mail corporativo, testes** |
 | [`docs/RECRUTAMENTO.md`](docs/RECRUTAMENTO.md) | **Guia do módulo de recrutamento, importação da planilha e análise dos dados atuais** |
 | [`docs/DEPLOY-VERCEL.md`](docs/DEPLOY-VERCEL.md) | **Publicação em produção (Vercel + Neon) e primeiro acesso** |
@@ -133,7 +141,7 @@ Senha de todos: **`Riale@2026Seguro`**
 | `npm run typecheck` | Tipagem TypeScript |
 | `npm run lint` | Padrões de código |
 | `npm test` | Unitários: CPF, criptografia, senha, auditoria, permissões e interpretação da planilha (26 grafias reais de resultado) |
-| `npm run test:integration` | Serviços contra o PostgreSQL real (requer `db:seed:demo`): escopo, anti-escalonamento, CPF protegido, auditoria, simulação de 24 candidatos, regras de resultado e aprovação, importação |
+| `npm run test:integration` | Serviços contra o PostgreSQL real (requer `db:seed:demo`): escopo, anti-escalonamento, CPF protegido, auditoria, simulação de 24 candidatos, regras de resultado e aprovação, importação, integração Sólides (servidor local com o contrato da API), LGPD e **fluxo completo vaga → indicadores** (`fullflow.test.ts`) |
 | `npm run test:e2e` | Navegador real (Playwright) contra o servidor rodando: login, perfis, cadastros, validação, LGPD, documentos, recuperação de senha, bloqueio, responsividade |
 | `npm run test:e2e:recrutamento` | Fluxo completo no navegador: vaga → candidatos (duplicidade) → agendamento em lote → resultado → decisão do gestor → histórico → importação da planilha |
 | `npm run test:e2e:comunicacao` | Navegador: revisão/edição do aviso, encerramento manual do dia, painel de configuração, proteção do cron |
@@ -142,11 +150,19 @@ Senha de todos: **`Riale@2026Seguro`**
 | `npm run test:e2e:remuneracao` | Navegador: parcelas e custo total, lançamento com encargos, origem do valor do benefício, Elogio Premiado, PPR, mercado, acesso restrito |
 | `npm run test:e2e:carreira` | Navegador: trilha visual, descritivo (requisitos × PDI), publicação com origem, elegibilidade, PDI, portal, indicadores, banco de talentos, gestora |
 | `npm run test:e2e:carga` | Navegador: carga de dados da empresa (planilha sintética) — prévia, aplicação, acesso só do administrador |
+| `npm run test:e2e:seguranca` | Navegador: todas as rotas sem login, matriz de acesso do gestor, colaborador restrito ao portal, cabeçalhos |
 | `npm run test:e2e:first-access` | Banco de produção vazio: primeiro acesso (CPF + código), cadastro dos demais usuários, troca obrigatória de senha |
 
 O E2E exige o servidor no ar (`npm start`) e o Playwright instalado
 (`npm i -D playwright && npx playwright install chromium`). Capturas de tela ficam em
 `tests/e2e/screenshots/`.
+
+**Resultado na entrega da Fase 8:** 35/35 unitários; 80/80 de integração (inclui o fluxo completo
+vaga → candidato → agenda por e-mail ao gestor (SMTP real até servidor local) → entrevista →
+aprovação do RH → avaliação da gestora → pesquisa social → documentos → exame/ASO → admissão →
+marco de experiência → portal → indicadores); E2E 15/15 (Fase 1), 7/7 (recrutamento), 4/4
+(comunicação), 7/7 (indicadores), 10/10 (admissão), 8/8 (remuneração), 9/9 (carreira), 3/3 (carga) e
+6/6 (segurança: 55 páginas e 17 APIs sem login, gestor, colaborador), sobre banco recriado do zero.
 
 **Resultado na entrega da Fase 7:** 29/29 unitários; 65/65 de integração (58 anteriores + 7 de
 carreira); E2E 15/15 (Fase 1), 7/7 (recrutamento), 4/4 (comunicação), 7/7 (indicadores), 10/10

@@ -42,6 +42,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         actions={(
           <>
             <Link href={`/relatorios/permanencia?gran=${r.period.gran}&ref=${r.period.from}`} className="btn-ghost">Permanência e turnover</Link>
+            {can(user, "relatorios.executivo") && <Link href="/relatorios/executivo" className="btn-ghost">Relatório executivo</Link>}
             {can(user, "relatorios.exportar") && <a href={`/api/v1/reports/xlsx?${exportQs}`} className="btn-ghost">Exportar Excel</a>}
             {can(user, "relatorios.exportar") && <a href={`/api/v1/reports/pdf?${exportQs}`} className="btn-ghost">Exportar PDF</a>}
           </>

@@ -1,3 +1,4 @@
+import { notifyChange } from "@/modules/integrations/solides/service";
 import { z } from "zod";
 import type { MovementType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -187,6 +188,7 @@ export async function registerMovement(user: CurrentUser, employeeId: string, ra
     return m;
   });
   await recordAudit({ entityType: "Employee", entityId: employeeId, action: "UPDATE", actorId: user.id, actorRole: user.role, newValue: { movement: d.type, toPositionId, toDepartmentId, effectiveDate: d.effectiveDate, salary: d.newSalary !== null ? "[restrito]" : undefined, jobOpeningId: job?.id } });
+  if (d.effectiveDate <= todayKey()) await notifyChange("COLABORADOR", employeeId, user.id);
   return mv;
 }
 
@@ -199,6 +201,7 @@ export async function applyDueMovements(today = todayKey()) {
     if (latest?.id !== m.id || m.employee.status === "DESLIGADO") continue;
     if (m.employee.positionId !== m.toPositionId || m.employee.departmentId !== m.toDepartmentId || m.employee.managerId !== m.toManagerId) {
       await prisma.employee.update({ where: { id: m.employeeId }, data: { positionId: m.toPositionId ?? undefined, departmentId: m.toDepartmentId ?? undefined, managerId: m.toManagerId } });
+      await notifyChange("COLABORADOR", m.employeeId, m.recordedById);
       n++;
     }
   }

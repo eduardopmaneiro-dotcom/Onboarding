@@ -2,7 +2,7 @@ import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { recordAudit } from "@/lib/audit";
 import { assertCan, type CurrentUser } from "@/lib/session";
-import { ADMIN_LOCKED, PERMISSION_CATALOG, type PermissionCode } from "@/lib/permissions";
+import { ADMIN_LOCKED, PERMISSION_CATALOG, PORTAL_ONLY, type PermissionCode } from "@/lib/permissions";
 import { ValidationError } from "@/modules/shared/errors";
 
 export async function permissionMatrix() {
@@ -16,6 +16,9 @@ export async function setPermission(actor: CurrentUser, role: Role, code: Permis
   if (role === "ADMIN" && !granted && ADMIN_LOCKED.includes(code)) {
     throw new ValidationError("Esta permissão é obrigatória para o Administrador");
   }
+  // Perfil Colaborador é isolado: só acessa o próprio portal (e o portal só serve a esse perfil)
+  if (granted && role === "COLABORADOR" && !PORTAL_ONLY.includes(code)) throw new ValidationError("O perfil Colaborador só pode acessar o portal do colaborador");
+  if (granted && role !== "COLABORADOR" && PORTAL_ONLY.includes(code)) throw new ValidationError("O portal do colaborador é exclusivo do perfil Colaborador");
   const perm = await prisma.permission.findUniqueOrThrow({ where: { code } });
   if (granted) {
     await prisma.rolePermission.upsert({ where: { role_permissionId: { role, permissionId: perm.id } }, update: {}, create: { role, permissionId: perm.id } });

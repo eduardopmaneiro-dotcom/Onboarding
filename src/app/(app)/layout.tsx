@@ -16,6 +16,7 @@ import { runTick } from "@/modules/email/digests";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   if (user.mustChangePassword) redirect("/trocar-senha");
+  if (user.role === "COLABORADOR") redirect("/portal");
 
   const unit = user.unitId ? await prisma.unit.findUnique({ where: { id: user.unitId }, select: { name: true } }) : null;
   const [reviews, results, comms, admissoes, experiencia] = await Promise.all([

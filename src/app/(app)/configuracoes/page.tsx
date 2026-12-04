@@ -15,6 +15,9 @@ const SETTINGS_SECTIONS: Array<{ href: string; label: string; description: strin
   { href: "/configuracoes/auditoria", label: "Auditoria", description: "Trilha imutável de ações, acessos e dados pessoais consultados.", permission: "audit.view" },
   { href: "/configuracoes/motivos", label: "Motivos de reprovação", description: "Lista padronizada usada no registro de resultados.", permission: "settings.manage" },
   { href: "/configuracoes/importar-dados", label: "Importar dados da empresa", description: "Carga de cargos e descritivos, quadro, salários, folha, encargos e clínica (planilha padronizada).", permission: "dados.importar" },
+  { href: "/configuracoes/integracoes", label: "Integrações", description: "Sólides Gestão (API oficial): status, conciliação, fila de envios e exportação estruturada.", permission: "integracoes.view" },
+  { href: "/configuracoes/qualidade-dados", label: "Qualidade de dados", description: "Duplicidades de cargos, colaboradores, gestores e candidatos; pendências de cadastro.", permission: "consistencia.view" },
+  { href: "/configuracoes/lgpd", label: "Segurança e LGPD", description: "Retenção e descarte, revisão de acessos e backups.", permission: "lgpd.manage" },
   { href: "/configuracoes/sistema", label: "Sistema e LGPD", description: "Parâmetros gerais, retenção de dados, notificações e backups.", permission: "settings.manage" },
 ];
 

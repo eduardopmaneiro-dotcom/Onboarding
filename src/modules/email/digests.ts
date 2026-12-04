@@ -380,8 +380,10 @@ export async function runTick() {
     const closings = await autoCloseDays();
     const probation = await import("@/modules/people/alerts").then((m) => m.probationAlerts()).catch((e) => { console.error("alertas da experiência", e); return null; });
     const movements = await import("@/modules/career/people").then((m) => m.applyDueMovements()).catch((e) => { console.error("movimentações agendadas", e); return null; });
+    const solides = await import("@/modules/integrations/solides/service").then((m) => m.processQueue()).catch((e) => { console.error("fila Sólides", e); return null; });
+    const retention = await import("@/modules/lgpd/retention").then((m) => m.runScheduledRetention()).catch((e) => { console.error("retenção LGPD", e); return null; });
     const outbox = await processOutbox();
-    return { skipped: false, agendas, closings: closings.length, probation, movements, outbox };
+    return { skipped: false, agendas, closings: closings.length, probation, movements, solides, retention, outbox };
   } finally {
     await releaseLock("tick");
   }

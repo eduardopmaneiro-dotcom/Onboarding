@@ -13,7 +13,7 @@ import { adminResetPasswordAction, revealUserCpfAction, saveUserAction } from ".
 
 export const metadata = { title: "Usuários" };
 
-const ROLE_TONE: Record<Role, "gold" | "blue" | "gray"> = { ADMIN: "gold", RH: "blue", GESTOR: "gray" };
+const ROLE_TONE: Record<Role, "gold" | "blue" | "gray"> = { ADMIN: "gold", RH: "blue", GESTOR: "gray", COLABORADOR: "gray" };
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ editar?: string }> }) {
   const actor = await requirePermission("users.view");

@@ -10,6 +10,7 @@ type Def = { module: string; description: string; defaults: Role[] };
 const A: Role = "ADMIN";
 const R: Role = "RH";
 const G: Role = "GESTOR";
+const C: Role = "COLABORADOR";
 
 export const PERMISSION_CATALOG = {
   "dashboard.view": { module: "Dashboard", description: "Ver o dashboard", defaults: [A, R, G] },
@@ -55,6 +56,14 @@ export const PERMISSION_CATALOG = {
   "pii.reveal": { module: "LGPD", description: "Revelar CPF completo (acesso auditado)", defaults: [A, R] },
   "documents.read": { module: "Documentos", description: "Baixar documentos protegidos", defaults: [A, R] },
   "documents.write": { module: "Documentos", description: "Enviar documentos protegidos", defaults: [A, R] },
+  "integracoes.view": { module: "Integrações", description: "Ver o status das integrações (Sólides) e a fila de envios", defaults: [A, R] },
+  "integracoes.manage": { module: "Integrações", description: "Testar conexão, conciliar, vincular e enviar dados à Sólides; exportar a carga estruturada", defaults: [A] },
+  "consistencia.view": { module: "Qualidade de dados", description: "Ver duplicidades e pendências de cadastro", defaults: [A, R] },
+  "consistencia.manage": { module: "Qualidade de dados", description: "Unificar cargos duplicados", defaults: [A] },
+  "portal.manage": { module: "Portal do colaborador", description: "Conceder e revogar o acesso do colaborador ao portal", defaults: [A, R] },
+  "portal.view": { module: "Portal do colaborador", description: "Acessar o próprio portal (dados, carreira e PDI)", defaults: [C] },
+  "relatorios.executivo": { module: "Relatórios", description: "Gerar o relatório executivo consolidado (cada seção respeita a permissão do módulo)", defaults: [A, R] },
+  "lgpd.manage": { module: "LGPD", description: "Executar retenção e descarte (anonimização de candidatos, arquivos de carga)", defaults: [A] },
   "api.access": { module: "API", description: "Usar a API interna /api/v1", defaults: [A, R, G] },
 } satisfies Record<string, Def>;
 
@@ -63,8 +72,12 @@ export type PermissionCode = keyof typeof PERMISSION_CATALOG;
 /** Permissões que nunca podem ser retiradas do ADMIN (evita trancar o sistema). */
 export const ADMIN_LOCKED: PermissionCode[] = ["permissions.manage", "users.manage", "users.view", "configuracoes.view", "audit.view"];
 
+/** Permissões exclusivas do perfil Colaborador (o perfil não recebe nenhuma outra). */
+export const PORTAL_ONLY: PermissionCode[] = ["portal.view"];
+
 export const ROLE_LABEL: Record<Role, string> = {
   ADMIN: "Administrador",
   RH: "Recursos Humanos",
   GESTOR: "Gestor",
+  COLABORADOR: "Colaborador",
 };

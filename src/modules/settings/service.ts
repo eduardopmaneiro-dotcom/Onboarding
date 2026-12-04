@@ -28,6 +28,10 @@ export const SETTINGS = {
   "experiencia.aviso_dias": { label: "Avisar o RH quantos dias antes de cada marco", schema: z.coerce.number().int().min(0).max(30), default: 5 },
   "experiencia.alerta_email": { label: "Enviar os alertas da experiência também por e-mail ao RH (sim/não)", schema: z.preprocess((v) => (typeof v === "string" ? ["true", "sim", "1", "s"].includes(v.trim().toLowerCase()) : v), z.boolean()), default: true },
   "carreira.nota_minima": { label: "Nota mínima de promoção (0–100) — RH-CAR-01", schema: z.coerce.number().min(0).max(100), default: 70 },
+  "integracao.solides.envio_automatico": { label: "Sólides: enviar automaticamente admissões, desligamentos e cadastros (sim/não) — ligar só após conciliar e testar", schema: z.preprocess((v) => (typeof v === "string" ? ["true", "sim", "1", "s"].includes(v.trim().toLowerCase()) : v), z.boolean()), default: false },
+  "integracao.solides.enviar_salario": { label: "Sólides: incluir salário e piso salarial nos envios (sim/não)", schema: z.preprocess((v) => (typeof v === "string" ? ["true", "sim", "1", "s"].includes(v.trim().toLowerCase()) : v), z.boolean()), default: false },
+  "lgpd.descarte_automatico": { label: "LGPD: anonimizar automaticamente candidatos com retenção vencida (sim/não)", schema: z.preprocess((v) => (typeof v === "string" ? ["true", "sim", "1", "s"].includes(v.trim().toLowerCase()) : v), z.boolean()), default: false },
+  "lgpd.carga_retencao_dias": { label: "LGPD: dias para descartar a planilha original da carga de dados após aplicada (0 = descarte manual)", schema: z.coerce.number().int().min(0).max(365), default: 0 },
   "portal.faixa_salarial": { label: "Portal do colaborador: faixa salarial exibida (NAO_EXIBIR, REFERENCIA ou FAIXA)", schema: z.enum(["NAO_EXIBIR", "REFERENCIA", "FAIXA"]), default: "NAO_EXIBIR" },
 } as const;
 

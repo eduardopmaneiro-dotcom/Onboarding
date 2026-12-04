@@ -8,7 +8,9 @@ import { DOC_STATUS_LABEL, examSituation, MILESTONE_STATUS_LABEL, OUTCOME_LABEL,
 import { APP_STATUS_LABEL, DECISION_LABEL, RESULT_LABEL, RESULT_TONE, SCHEDULE_LABEL, SHIFT_LABEL } from "@/modules/recruitment/constants";
 import { ActionForm, Field, SelectField, Submit, TextAreaField } from "@/components/forms";
 import { Badge, Card, PageHeader } from "@/components/ui";
-import { milestoneAction, terminateAction } from "../actions";
+import { grantPortalAction, milestoneAction, resendPortalAction, revokePortalAction, terminateAction } from "../actions";
+import { portalStatus } from "@/modules/portal/service";
+import { HistoryCard } from "@/components/history-card";
 
 export const metadata = { title: "Colaborador" };
 export const dynamic = "force-dynamic";
@@ -26,6 +28,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
   const end = e.terminationDate ? dateKey(e.terminationDate) : today;
   const probEnd = e.probationEndDate ? dateKey(e.probationEndDate) : null;
   const inProbation = !!probEnd && e.status !== "DESLIGADO" && probEnd >= today;
+  const portal = can(user, "portal.manage") ? await portalStatus(e.id) : null;
 
   return (
     <>
@@ -127,6 +130,26 @@ export default async function EmployeePage({ params, searchParams }: { params: P
         </div>
 
         <div className="space-y-6">
+          {portal && e.status !== "DESLIGADO" && (
+            <Card title="Portal do colaborador">
+              {portal.active ? (
+                <div className="space-y-3 text-sm">
+                  <p><Badge tone="green">Acesso ativo</Badge> {portal.invitePending && <Badge tone="gold">convite pendente</Badge>}</p>
+                  <p className="text-xs text-stone-500">{portal.lastLoginAt ? `Último acesso: ${fmtDateTime(portal.lastLoginAt)}` : "Ainda não acessou."}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {portal.role === "COLABORADOR" && <ActionForm action={resendPortalAction}><input type="hidden" name="employeeId" value={e.id} /><Submit className="btn-ghost" pendingText="…">Reenviar convite</Submit></ActionForm>}
+                    <ActionForm action={revokePortalAction}><input type="hidden" name="employeeId" value={e.id} /><Submit className="btn-ghost text-red-700" pendingText="…">Revogar acesso</Submit></ActionForm>
+                  </div>
+                </div>
+              ) : (
+                <ActionForm action={grantPortalAction} className="space-y-2 text-sm">
+                  <input type="hidden" name="employeeId" value={e.id} />
+                  <p className="text-stone-600">O colaborador vê os próprios dados, o cargo, a trilha de carreira e o PDI. Login: CPF + senha definida por ele (convite por e-mail).</p>
+                  <Submit className="btn-primary" pendingText="Liberando…">Liberar acesso ao portal</Submit>
+                </ActionForm>
+              )}
+            </Card>
+          )}
           <Card title="Movimentações">
             <ul className="space-y-2 text-sm">
               {e.movements.map((m) => <li key={m.id}><span className="font-medium text-riale-900">{MOVE_LABEL[m.type] ?? m.type}</span> · {fmtDate(m.effectiveDate)}<span className="block text-xs text-stone-500">{[m.toPosition?.title, m.toDepartment?.name, m.reason].filter(Boolean).join(" · ")} · por {m.recordedBy.name}</span></li>)}
@@ -145,6 +168,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
               </ol>
             </Card>
           )}
+          <HistoryCard user={user} entityType="Employee" entityId={e.id} />
         </div>
       </div>
     </>

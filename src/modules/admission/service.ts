@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { notifyChange } from "@/modules/integrations/solides/service";
 import type { AdmissionCancelReason, AdmissionDocStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { recordAudit } from "@/lib/audit";
@@ -308,6 +309,7 @@ export async function confirmAdmission(actor: CurrentUser, id: string) {
     return e;
   });
   await recordAudit({ entityType: "Admission", entityId: id, action: "APPROVE", actorId: actor.id, actorRole: actor.role, newValue: { employeeId: emp.id, admissionDate: admission } });
+  await notifyChange("COLABORADOR", emp.id, actor.id);
   return emp;
 }
 

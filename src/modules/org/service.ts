@@ -1,3 +1,4 @@
+import { notifyChange } from "@/modules/integrations/solides/service";
 import { z } from "zod";
 import { CareerLevel } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -32,6 +33,7 @@ export async function createUnit(user: CurrentUser, raw: unknown) {
   const data = unitInput.parse(raw);
   const unit = await prisma.unit.create({ data: { ...data, active: data.active ?? true } });
   await recordAudit({ entityType: "Unit", entityId: unit.id, action: "CREATE", actorId: user.id, actorRole: user.role, newValue: unit });
+  await notifyChange("UNIDADE", unit.id, user.id);
   return unit;
 }
 
@@ -43,6 +45,7 @@ export async function updateUnit(user: CurrentUser, unitId: string, raw: unknown
   if (!before) throw new NotFoundError("Unidade não encontrada");
   const unit = await prisma.unit.update({ where: { id: unitId }, data });
   await recordAudit({ entityType: "Unit", entityId: unit.id, action: "UPDATE", actorId: user.id, actorRole: user.role, previousValue: before, newValue: unit });
+  await notifyChange("UNIDADE", unit.id, user.id);
   return unit;
 }
 
@@ -75,6 +78,7 @@ export async function createDepartment(user: CurrentUser, raw: unknown) {
   if (!unit) throw new NotFoundError("Unidade inexistente ou inativa");
   const dept = await prisma.department.create({ data: { ...data, active: data.active ?? true } });
   await recordAudit({ entityType: "Department", entityId: dept.id, action: "CREATE", actorId: user.id, actorRole: user.role, newValue: dept });
+  await notifyChange("DEPARTAMENTO", dept.id, user.id);
   return dept;
 }
 
@@ -87,6 +91,7 @@ export async function updateDepartment(user: CurrentUser, deptId: string, raw: u
   if (data.unitId) assertUnitInScope(user, data.unitId);
   const dept = await prisma.department.update({ where: { id: deptId }, data });
   await recordAudit({ entityType: "Department", entityId: dept.id, action: "UPDATE", actorId: user.id, actorRole: user.role, previousValue: before, newValue: dept });
+  await notifyChange("DEPARTAMENTO", dept.id, user.id);
   return dept;
 }
 
@@ -133,6 +138,7 @@ export async function createPosition(user: CurrentUser, raw: unknown) {
   const data = positionInput.parse(raw);
   const pos = await prisma.position.create({ data: { ...data, careerTrackId: data.careerTrackId ?? null, active: data.active ?? true } });
   await recordAudit({ entityType: "Position", entityId: pos.id, action: "CREATE", actorId: user.id, actorRole: user.role, newValue: pos });
+  await notifyChange("CARGO", pos.id, user.id);
   return pos;
 }
 
@@ -143,5 +149,6 @@ export async function updatePosition(user: CurrentUser, positionId: string, raw:
   const data = positionInput.partial().parse(raw);
   const pos = await prisma.position.update({ where: { id: positionId }, data });
   await recordAudit({ entityType: "Position", entityId: pos.id, action: "UPDATE", actorId: user.id, actorRole: user.role, previousValue: before, newValue: pos });
+  await notifyChange("CARGO", pos.id, user.id);
   return pos;
 }

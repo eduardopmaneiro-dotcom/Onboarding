@@ -13,7 +13,7 @@ export function PageHeader({ title, subtitle, actions, breadcrumb }: { title: st
         <h1 className="font-serif text-3xl font-semibold text-riale-900">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-stone-500">{subtitle}</p>}
       </div>
-      {actions && <div className="flex gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
