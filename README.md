@@ -141,7 +141,7 @@ Senha de todos: **`Riale@2026Seguro`**
 | `npm run typecheck` | Tipagem TypeScript |
 | `npm run lint` | Padrões de código |
 | `npm test` | Unitários: CPF, criptografia, senha, auditoria, permissões e interpretação da planilha (26 grafias reais de resultado) |
-| `npm run test:integration` | Serviços contra o PostgreSQL real (requer `db:seed:demo`): escopo, anti-escalonamento, CPF protegido, auditoria, simulação de 24 candidatos, regras de resultado e aprovação, importação, integração Sólides (servidor local com o contrato da API), LGPD e **fluxo completo vaga → indicadores** (`fullflow.test.ts`) |
+| `npm run test:integration` | Serviços contra o PostgreSQL real (requer `db:seed:demo`): escopo, anti-escalonamento, CPF protegido, auditoria, simulação de 24 candidatos, regras de resultado e aprovação, importação, integração Sólides (servidor local com o contrato da API), LGPD, importação das vagas do ATS da Sólides e **fluxo completo vaga → indicadores** (`fullflow.test.ts`) |
 | `npm run test:e2e` | Navegador real (Playwright) contra o servidor rodando: login, perfis, cadastros, validação, LGPD, documentos, recuperação de senha, bloqueio, responsividade |
 | `npm run test:e2e:recrutamento` | Fluxo completo no navegador: vaga → candidatos (duplicidade) → agendamento em lote → resultado → decisão do gestor → histórico → importação da planilha |
 | `npm run test:e2e:comunicacao` | Navegador: revisão/edição do aviso, encerramento manual do dia, painel de configuração, proteção do cron |

@@ -9,7 +9,7 @@ concluídos.**
 | 1 | E-mail corporativo (SMTP) em produção: `EMAIL_PROVIDER`, `SMTP_*` na Vercel | TI / Admin Google ou Microsoft | avisos aos gestores e convites do portal ficam na fila; o RH entrega o link do convite em mãos |
 | 2 | Token da API Sólides (`SOLIDES_API_TOKEN`) + homologação | Admin da conta Sólides | exportação Excel estruturada |
 | 3 | Confirmar com a Sólides os valores de `tipo` do vínculo externo e o tipo de contrato para PJ | RH + suporte Sólides | conciliação só depois da confirmação |
-| 4 | Vagas do ATS (hr.solides.com) — sem API pública | RH | exportar `Vagas_Solides.xlsx` do ATS e importar |
+| 4 | Importar `Vagas_Solides.xlsx` em produção (Vagas › Importar da Sólides) e decidir as correspondências pendentes (departamentos sem equivalente, cargos duplicados no catálogo, 1 vaga sem unidade, 1 sem contrato) | RH | — |
 | 5 | Segredos do backup no GitHub (`DATABASE_URL_UNPOOLED`, `BACKUP_GPG_PUBLIC_KEY`) | TI | backup depende só do Neon |
 | 6 | Confirmar a janela de PITR do plano Neon | TI / financeiro | — |
 | 7 | Tabela de retenção de documentos de desligados | Jurídico / DP | sem descarte automático (inventário na tela de LGPD) |

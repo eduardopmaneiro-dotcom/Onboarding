@@ -2053,3 +2053,20 @@ model IntegrationJob {
   @@index([system, status, nextAttemptAt])
   @@index([entityType, entityId])
 }
+
+/// Importação das vagas exportadas do ATS da Sólides (hr.solides.com — sem API pública).
+/// rows = linhas já lidas da planilha; decisions = correspondências escolhidas pelo RH.
+model JobImport {
+  id          String    @id @default(cuid())
+  fileName    String
+  sha256      String
+  rows        Json
+  decisions   Json?
+  status      String    @default("CARREGADO") // CARREGADO | IMPORTADO | DESCARTADO
+  summary     Json?
+  createdById String
+  createdAt   DateTime  @default(now())
+  committedAt DateTime?
+
+  @@index([sha256])
+}

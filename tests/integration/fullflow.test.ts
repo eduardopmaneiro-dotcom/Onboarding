@@ -145,7 +145,7 @@ test("Fluxo completo: vaga → candidato → agenda ao gestor → entrevista →
   const portalUser = await prisma.user.findUniqueOrThrow({ where: { id: portalUserId! } });
   assert.equal(portalUser.role, "COLABORADOR");
   const me = await myEmployee(await asUser(prisma, portalUser.email));
-  assert.equal(me.id, emp.id);
+  assert.equal(me?.id, emp.id);
 
   // 13. Indicadores
   const rep = await buildReport(rh, { gran: "mes", ref: today, unidade: unitId });

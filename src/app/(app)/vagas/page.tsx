@@ -28,7 +28,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       <PageHeader
         title="Vagas"
         subtitle="Cada vaga recebe um código automático. O gestor responsável recebe os candidatos aprovados pelo RH."
-        actions={can(user, "recrutamento.manage") && <Link href="/vagas/nova" className="btn-gold">+ Nova vaga</Link>}
+        actions={(<>{can(user, "importacao.executar") && <Link href="/recrutamento/importar-vagas" className="btn-ghost">Importar da Sólides</Link>}{can(user, "recrutamento.manage") && <Link href="/vagas/nova" className="btn-gold">+ Nova vaga</Link>}</>)}
       />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {FILTERS.map((f) => <Link key={f.v} href={qs({ status: f.v })} className={`chip ${status === f.v ? "chip-active" : ""}`}>{f.l}</Link>)}

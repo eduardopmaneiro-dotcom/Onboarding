@@ -59,7 +59,7 @@ export default async function IntegrationsPage() {
                 <li>Aqui: <b>Testar conexão</b> → <b>Conciliar</b> → revisar e <b>vincular</b> o que já existe na Sólides (evita duplicar) → <b>Enfileirar carga completa</b> → <b>Processar fila</b>.</li>
                 <li>Conferido o resultado na Sólides, ligue <code>integracao.solides.envio_automatico</code> em Sistema e LGPD: admissões, desligamentos, movimentações e cadastros passam a ser enviados sozinhos.</li>
               </ol>
-              <p className="mt-2 text-xs text-stone-500">Vagas do recrutamento (hr.solides.com) não fazem parte da API de Gestão — não há integração oficial documentada para elas.</p>
+              <p className="mt-2 text-xs text-stone-500">Vagas do recrutamento (hr.solides.com) não fazem parte da API de Gestão — não há integração oficial documentada para elas. Elas entram pela <Link href="/recrutamento/importar-vagas" className="text-gold-600 underline">importação da planilha exportada do ATS</Link>.</p>
             </details>
           </Card>
 

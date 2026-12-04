@@ -26,7 +26,7 @@ const ABBR: Array<[RegExp, string]> = [
  * neutralizada ("Recepcionista"/"Garçom"/"Garçonete", "Auxiliar de Cozinha"/"Aux. Cozinha").
  */
 export function positionKey(title: string) {
-  let s = plain(title).replace(/\(a\)|\(o\)/g, "");
+  let s = plain(title.replace(/\(\s*(a|o|as|os)\s*\)/gi, " "));
   for (const [re, to] of ABBR) s = s.replace(re, to);
   return s
     .split(" ")

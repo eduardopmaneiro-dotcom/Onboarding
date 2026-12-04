@@ -22,7 +22,7 @@ Os endpoints `/externos/*` recebem cadastros de sistemas externos e exigem o cab
 | Desligamentos | `POST /externos/colaboradores/demitir` | implementado; tipo "Outro" bloqueia o envio até ser reclassificado |
 | Vínculo de registros já existentes | `POST /externos/vinculo_externo` | implementado (conciliação) |
 | Teste de conexão | `GET /cargos` | implementado |
-| **Vagas e candidatos (ATS — hr.solides.com)** | **não existe na API pública** | **fora do alcance**: as vagas continuam sendo importadas por planilha (`Vagas_Solides.xlsx`) |
+| **Vagas (ATS — hr.solides.com)** | **não existe na API pública** | importação da planilha exportada do ATS (seção 3A) |
 
 ## 2. Como funciona na plataforma
 
@@ -69,6 +69,33 @@ Departamentos, Cargos, Gestores, Colaboradores, Admissões e Desligamentos do pe
 vocabulário da Sólides. CPF sai mascarado, a menos que o Admin marque "CPF completo" — a opção é
 auditada e o arquivo traz o aviso de LGPD. Só o Admin exporta.
 
+## 3A. Vagas do ATS (hr.solides.com) — importação da planilha
+
+**Vagas › Importar da Sólides** (`/recrutamento/importar-vagas`, RH e Admin). Lê a exportação com as
+colunas Código Sólides, Título/Cargo, Unidade, Departamento, Gestor responsável, Quantidade de
+posições, Status, Data de abertura, Salário previsto, Escala/turno, Tipo de contrato e URL da vaga.
+
+| Na Sólides | Na plataforma |
+|---|---|
+| Em andamento / Atrasado | vaga **aberta** (pode receber candidatos e entrevistas) |
+| Congelada | pausada |
+| Concluída | **encerrada (histórico)** — sem data de fechamento, que a planilha não traz |
+| Cancelada | cancelada (histórico) |
+| Manhã / Tarde · Noite | turno diurno · noturno; "Integral" é jornada, não turno (fica só na descrição) |
+| Salário único | salário previsto; **faixa** ("R$ x até R$ y") não vira valor único — fica na descrição |
+| CLT · PJ · Estágio · Jovem Aprendiz | CLT · PJ · Estágio · Aprendiz; **em branco → o RH escolhe** |
+| Gestor responsável | só vira gestor da vaga se a pessoa for gestora cadastrada do departamento; vaga aberta sem isso segue a regra do cadastro manual (departamento com um único gestor) |
+
+- **Correspondências** (unidade, departamento, cargo, contrato) são sugeridas e confirmadas pelo RH.
+  Departamentos sem equivalente na estrutura (Eventos, Marketing, Gerência, Novos Projetos,
+  "Alimentos e bebidas", em branco) e títulos que casam com mais de um cargo do catálogo ficam
+  **pendentes** — nada é adivinhado. Cargo novo só se o RH pedir (entra com nível a definir).
+- **Sem duplicar**: cada vaga fica ligada ao código da Sólides (`ExternalLink` `SOLIDES_ATS`).
+  Vaga aberta que já existe na plataforma (mesmo cargo e departamento) aparece como pendente para
+  o RH **vincular** em vez de recriar. Reimportar atualiza só status (fecha a vaga concluída/cancelada
+  na Sólides), posições e salário de vagas ainda abertas; nunca reabre o que a plataforma fechou.
+- O motivo da vaga e a escala não vêm da Sólides: complete-os nas vagas abertas.
+
 ## 4. Ativação — passo a passo
 
 1. Na Sólides Gestão, gerar o **token de API** (perfil administrador da conta).
@@ -89,7 +116,7 @@ auditada e o arquivo traz o aviso de LGPD. Só o Admin exporta.
 | Confirmar com o suporte Sólides os valores de `tipo` em `vinculo_externo` | Riale + Sólides | conciliação de registros existentes pode ser recusada |
 | Confirmar o tipo de contrato para PJ/temporário (`Contrato`) | DP | classificação errada do vínculo na Sólides |
 | Homologação em ambiente real (1 registro de cada) | RH + TI | risco de duplicar a base do DP |
-| Vagas do ATS (hr.solides.com) | Riale | sem API: enviar `Vagas_Solides.xlsx` exportado do ATS para a importação |
+| Vagas do ATS (hr.solides.com) | RH | sem API: importar a planilha exportada em Vagas › Importar da Sólides (resolver as pendências de correspondência) |
 
 Testes: `tests/unit/integrations.test.ts` (mapeamentos) e `tests/integration/consolidation.test.ts`
 (servidor HTTP local que valida o contrato: cabeçalhos, CPF só com dígitos, ordem de dependências,
