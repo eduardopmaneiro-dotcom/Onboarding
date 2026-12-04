@@ -48,7 +48,7 @@ const GESTOR_BLOCKED_PAGES = [
   "/configuracoes", "/configuracoes/usuarios", "/configuracoes/permissoes", "/configuracoes/auditoria", "/configuracoes/integracoes",
   "/configuracoes/lgpd", "/configuracoes/qualidade-dados", "/configuracoes/importar-dados", "/configuracoes/sistema",
   "/remuneracao", "/remuneracao/cargos", "/remuneracao/beneficios", "/remuneracao/ppr", "/remuneracao/parametros",
-  "/pesquisa-salarial", "/relatorios/executivo", "/recrutamento/importar", "/recrutamento/importar-vagas", "/admissoes/configuracoes",
+  "/pesquisa-salarial", "/relatorios/executivo", "/recrutamento/importar", "/recrutamento/importar-vagas", "/admissoes/configuracoes", "/carreira/planos",
 ];
 const GESTOR_BLOCKED_API = ["/api/v1/users", "/api/v1/reports/executivo", "/api/integracoes/solides/exportar"];
 

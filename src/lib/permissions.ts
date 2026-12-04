@@ -41,6 +41,8 @@ export const PERMISSION_CATALOG = {
   "carreira.view": { module: "Cargos e carreira", description: "Ver cargos, descritivos e trilhas de carreira (sem salários)", defaults: [A, R, G] },
   "carreira.manage": { module: "Cargos e carreira", description: "Cadastrar descritivos de cargos e trilhas de carreira (Admin ou RH corporativo)", defaults: [A, R] },
   "carreira.movimentar": { module: "Cargos e carreira", description: "Registrar promoções, transferências, avaliações de promoção e PDI", defaults: [A, R] },
+  "carreira.planos": { module: "Cargos e carreira", description: "Importar o Plano de Carreira (bandas, faixas e trilhas) e ver o relatório de aderência salarial (exige também ver remuneração)", defaults: [A, R] },
+  "carreira.planos.aplicar": { module: "Cargos e carreira", description: "Aplicar o Plano de Carreira importado: níveis, faixas da tabela salarial e trilhas em rascunho", defaults: [A] },
   "relatorios.view": { module: "Relatórios", description: "Acessar o dashboard gerencial (gestor: só as próprias vagas)", defaults: [A, R, G] },
   "relatorios.exportar": { module: "Relatórios", description: "Exportar indicadores em Excel e PDF", defaults: [A, R, G] },
   "relatorios.metas": { module: "Relatórios", description: "Configurar metas de SLA por cargo e departamento", defaults: [A, R] },

@@ -16,3 +16,4 @@ concluídos.**
 | 8 | Aprovar prazo de retenção de candidatos e ligar o descarte automático | Jurídico / RH | descarte manual pela tela de LGPD |
 | 9 | Confirmar `CRON_SECRET` na Vercel. O `vercel.json` agenda o `cron/tick` uma vez por dia (19h, Brasília); se for preciso processar a fila Sólides com mais frequência, será necessário um plano com crons mais frequentes ou um agendador externo | TI | fila Sólides e retenção processadas 1×/dia ou pelo botão "Processar agora" |
 | 10 | Primeiro teste de restauração em produção | TI | — |
+| 11 | Enviar o Plano de Carreira (.zip) em produção, confirmar as correspondências de cargos (ex.: Auxiliar × Ajudante de Cozinha; Supervisor de Andar Jr/Pleno/Sênior) e revisar a aderência antes de o Admin aplicar | RH + Admin | faixas atuais da tabela salarial continuam valendo |

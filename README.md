@@ -40,6 +40,7 @@ indicadores e carreira.
 
 | Documento | Conteúdo |
 |---|---|
+| [`docs/PLANO-CARREIRA.md`](docs/PLANO-CARREIRA.md) | **Importação do Plano de Carreira (bandas, faixas, trilhas) e relatório de aderência salarial** |
 | [`docs/INTEGRACOES.md`](docs/INTEGRACOES.md) | **Sólides: o que a API cobre, ativação, correspondência de valores, exportação e pendências** |
 | [`docs/SEGURANCA-LGPD.md`](docs/SEGURANCA-LGPD.md) | **Revisão de dados sensíveis, retenção/descarte, qualidade de dados, teste de segurança, backup e pendências** |
 | [`docs/COMUNICACAO.md`](docs/COMUNICACAO.md) | **E-mails aos gestores: como funciona, configuração do e-mail corporativo, testes** |

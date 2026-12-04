@@ -2070,3 +2070,23 @@ model JobImport {
 
   @@index([sha256])
 }
+
+/// Importação dos Planos de Carreira por área (bandas, faixas por unidade e trilhas). Fica em preparação:
+/// nada muda em cargos, tabela salarial ou trilhas até o Admin aplicar com data de vigência.
+/// Salário de colaborador nunca é alterado pela importação.
+model CareerPlanImport {
+  id            String    @id @default(cuid())
+  fileName      String
+  sha256        String
+  plan          Json // plano consolidado (unidades, faixas, trilhas, cargos → banda, conflitos)
+  decisions     Json? // correspondências confirmadas pelo RH (cargo do plano → cargo do catálogo; unidade)
+  status        String    @default("CARREGADO") // CARREGADO | APLICADO | DESCARTADO
+  effectiveFrom DateTime?
+  summary       Json?
+  createdById   String
+  createdAt     DateTime  @default(now())
+  appliedById   String?
+  appliedAt     DateTime?
+
+  @@index([sha256])
+}

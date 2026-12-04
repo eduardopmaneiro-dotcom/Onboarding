@@ -59,7 +59,7 @@ export default async function CareerPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHeader title="Trilhas de carreira" subtitle="Possibilidades de progressão entre cargos, configuradas conforme a estrutura real e os documentos institucionais." actions={<><Link href="/cargos" className="btn-ghost">Cargos e descritivos</Link><Link href="/carreira/indicadores" className="btn-ghost">Indicadores</Link></>} />
+      <PageHeader title="Trilhas de carreira" subtitle="Possibilidades de progressão entre cargos, configuradas conforme a estrutura real e os documentos institucionais." actions={<><Link href="/cargos" className="btn-ghost">Cargos e descritivos</Link><Link href="/carreira/indicadores" className="btn-ghost">Indicadores</Link>{can(user, "carreira.planos") && <Link href="/carreira/planos" className="btn-ghost">Plano de Carreira (importar)</Link>}</>} />
       <p className="mb-6 rounded-lg bg-gold-100/40 px-4 py-2 text-sm text-stone-700">{NOT_AUTOMATIC}</p>
 
       <div className="space-y-6">
